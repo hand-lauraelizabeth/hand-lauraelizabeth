@@ -12,7 +12,9 @@ function showList(id,items,empty,render){const root=$(id);root.replaceChildren()
 function render(){const ledger=buildHousingLedger({sources,events});
   const category=$('event-filter-category').value;
   const query=$('event-filter-text').value.trim().toLocaleLowerCase();
-  const visible=ledger.events.filter(e=>(!category||e.category===category)&&(!query||[e.eventId,e.date,e.category,e.description,...e.sourceIds].some(value=>String(value).toLocaleLowerCase().includes(query))));
+  const from=$('event-filter-from').value,through=$('event-filter-through').value;
+  const invalidRange=Boolean(from&&through&&from>through);
+  const visible=invalidRange?[]:ledger.events.filter(e=>(!category||e.category===category)&&(!from||e.date>=from)&&(!through||e.date<=through)&&(!query||[e.eventId,e.date,e.category,e.description,...e.sourceIds].some(value=>String(value).toLocaleLowerCase().includes(query))));
   showList('sources-list',ledger.sources,'No sources yet.',(li,s)=>addText(li,'span',`${s.sourceId} — ${s.kind}${s.date?' — '+s.date:''}${s.label?' — '+s.label:''}`));
   showList('events-list',visible,ledger.events.length?'No events match these filters. Clear the filters to see all saved events.':'No events yet.',(li,e)=>{
     addText(li,'span',`${e.date} — ${e.eventId} — ${e.category} — ${e.description||'(no description)'} — ${e.amountCents===null?'amount unknown':e.amountCents+' cents'} — sources: ${e.sourceIds.length?e.sourceIds.join(' | '):'none'}`);
@@ -21,13 +23,15 @@ function render(){const ledger=buildHousingLedger({sources,events});
     button.addEventListener('click',()=>openEventEditor(e.eventId));
   });
   showList('findings-list',ledger.findings,'No review flags.',(li,f)=>addText(li,'span',`${f.eventId}: ${f.kind==='unlinked-evidence'?'No linked source evidence':'Deposit amount not provided'}`));
-  $('event-filter-count').textContent=`Showing ${visible.length} of ${ledger.events.length} saved events. Filters affect display only; JSON exports retain all saved records.`;
+  $('event-filter-count').textContent=invalidRange?'Start date is after end date. Adjust the date filters; saved events are unchanged.':`Showing ${visible.length} of ${ledger.events.length} saved events. Filters affect display only; JSON exports retain all saved records.`;
   status.textContent=`${ledger.sources.length} sources, ${ledger.events.length} events, ${ledger.findings.length} review flags. Data remains in this browser tab.`;
   return ledger;
 }
 $('event-filter-category').addEventListener('change',render);
 $('event-filter-text').addEventListener('input',render);
-$('event-filter-reset').addEventListener('click',()=>{$('event-filter-category').value='';$('event-filter-text').value='';render();$('event-filter-text').focus();});
+$('event-filter-from').addEventListener('change',render);
+$('event-filter-through').addEventListener('change',render);
+$('event-filter-reset').addEventListener('click',()=>{$('event-filter-category').value='';$('event-filter-text').value='';$('event-filter-from').value='';$('event-filter-through').value='';render();$('event-filter-text').focus();});
 function attempt(fn){try{clearError();fn();render();}catch(e){message(`Could not complete action: ${e instanceof Error?e.message:'Invalid input'}. Existing records were kept.`);}}
 $('source-form').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;attempt(()=>{const entry={sourceId:$('source-id').value,kind:$('source-kind').value,label:$('source-label').value,date:$('source-date').value||null};exportHousingJSON(buildHousingLedger({sources:[...sources,entry],events}));sources.push(entry);mutationVersion++;f.reset();});});
 $('event-form').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;attempt(()=>{const raw=$('amount').value; if(raw && !/^[0-9]{1,12}$/.test(raw))throw Error('Amount must be whole cents');const amountCents=raw===''?null:Number(raw);const links=$('source-links').value===''?[]:$('source-links').value.split(/\r?\n/u);const entry={eventId:$('event-id').value,date:$('event-date').value,category:$('category').value,description:$('description').value,sourceIds:links,amountCents};exportHousingJSON(buildHousingLedger({sources,events:[...events,entry]}));events.push(entry);mutationVersion++;f.reset();});});
