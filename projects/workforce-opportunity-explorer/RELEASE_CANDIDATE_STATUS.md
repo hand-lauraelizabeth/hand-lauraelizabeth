@@ -19,6 +19,12 @@ Open `interactive-preview.html` in a local browser. It works offline with **expl
 - Review-candidate gates now met for **fictional-data interaction only**: hosted browser verification, independent Playwright/axe checks, and documented review link. Remaining before official-data release: ingest independently verified OEWS source with year/geography/units/coverage/suppression checks, reproduce displayed estimates, test small-screen and keyboard navigation beyond smoke, resolve unrelated broad portfolio CI, and obtain separate production approval. The third-party host shows an explicit **Open the page** consent button; do not mistake the interstitial for the application.
 - No production WordPress publication or merge without separate approval.
 
+## December 5 review reconciliation (documentation only)
+- Current draft PR #458 head inspected: `ef1512e5aad58765fb183719105fef961e8bf5c5`. This is a review branch, not a production deployment.
+- Subsequent work added a matched-SOC two-area JSON comparison export with explicit fictional/unverified provenance and `null` for unavailable values; an employment-import regression now rejects fractional or unsafe integers. Earlier descriptions of CSV-only export are historical, not a complete current feature inventory.
+- The November 25 browser smoke at `f73bfea9c8aa75a101918c106fdad4f4799b84d5` passed ([run 45659959551](https://github.com/hand-lauraelizabeth/hand-lauraelizabeth/actions/runs/45659959551)); portfolio validation failed ([run 45659959304](https://github.com/hand-lauraelizabeth/hand-lauraelizabeth/actions/runs/45659959304)) because chess/transit public-tool browser interfaces were not registered. These results do **not** establish checks at the current head.
+- Release gate: inspect the current-head diff, run scoped interactive/axe tests at that exact SHA, and separately reconcile portfolio live-interface registration. Keep synthetic-only review and official-data publication holds. No merge or publication is authorized by this documentation update.
+
 ## Review
 Branch: `release/workforce-interactive-preview-20261102`.
 Consolidated draft PR: https://github.com/hand-lauraelizabeth/hand-lauraelizabeth/pull/458.
