@@ -41,6 +41,8 @@ def main() -> int:
         errors.append("Profile README does not link to projects/ gallery.")
     if not gallery:
         errors.append("Missing audience-facing projects/README.md gallery.")
+    if "\\n" in gallery:
+        errors.append("Project gallery contains literal backslash-n escape sequences.")
 
     actual_html_dirs = {
         path.parent.name for path in PROJECTS.glob("*/index.html") if path.is_file()
