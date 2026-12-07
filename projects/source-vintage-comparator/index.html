@@ -49,7 +49,7 @@ el('example').addEventListener('click',()=>{
 });
 el('clear').addEventListener('click',()=>{ids.forEach(id=>el(id).value='');invalidate();el('result').textContent='Worksheet cleared.';el('aName').focus();});
 el('review').addEventListener('click',()=>{
- const required=['aName','aDate','aType','aStatus','aPopulation','aSource','bName','bDate','bType','bStatus','bPopulation','bSource','question'];
+ const required=['aName','aDate','aType','aPopulation','aSource','bName','bDate','bType','bPopulation','bSource','question'];
  const missing=required.filter(id=>!value(id));
  if(missing.length){reviewed=false;el('export').disabled=true;el('result').textContent='Complete both records, their source identifiers, and your proposed inference before reviewing. Missing fields: '+missing.length+'.';el(missing[0]).focus();return;}
  const issues=[];
@@ -70,7 +70,7 @@ el('review').addEventListener('click',()=>{
 });
 el('export').addEventListener('click',()=>{
  if(!reviewed)return;
- const fields=['aName','aDate','aType','aPopulation','aSource','bName','bDate','bType','bPopulation','bSource','question'];
+ const fields=['aName','aDate','aType','aStatus','aPopulation','aSource','bName','bDate','bType','bStatus','bPopulation','bSource','question'];
  const report='Source Vintage Comparator — educational review\nNot source authentication. Use public or fictional information only.\n\n'+fields.map(id=>id+': '+value(id)).join('\n')+'\n\n'+el('result').textContent;
  const blob=new Blob([report],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='source-vintage-review.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
