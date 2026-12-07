@@ -60,6 +60,8 @@ el('review').addEventListener('click',()=>{
   if(['Current offering','Admissions policy'].includes(type)&&status!=='effective')issues.push('Record '+prefix.toUpperCase()+' cannot establish a current '+type.toLowerCase()+' claim: its effective status is '+(status==='archived'?'archived/superseded':'unverified')+'. Verify the official current source and its effective dates.');
   if(type==='Historical completions'&&status==='archived')issues.push('Record '+prefix.toUpperCase()+' may document historical completions only; archived counts do not establish current availability or licensure.');
  }
+ const types=[value('aType'),value('bType')];
+ if(types.includes('Historical completions')&&types.includes('Current offering'))issues.unshift('Decision boundary: a historical completions record cannot establish that a program is currently offered. Confirm the offering against an official, currently effective program catalog for the same campus and credential.');
  if(value('aDate')!==value('bDate'))issues.push('Vintages differ: '+value('aDate')+' versus '+value('bDate')+'. Check what changed between snapshots.');
  if(value('aPopulation')!==value('bPopulation'))issues.push('Population, credential or definition descriptions differ. Check scope before comparing values.');
  if(value('aSource')!==value('bSource'))issues.push('Source identifiers differ. Check whether the records use compatible definitions, coverage and reporting units; different sources are not inherently inconsistent.');
@@ -71,7 +73,7 @@ el('review').addEventListener('click',()=>{
 el('export').addEventListener('click',()=>{
  if(!reviewed)return;
  const fields=['aName','aDate','aType','aStatus','aPopulation','aSource','bName','bDate','bType','bStatus','bPopulation','bSource','question'];
- const report='Source Vintage Comparator — educational review\nNot source authentication. Use public or fictional information only.\n\n'+fields.map(id=>id+': '+value(id)).join('\n')+'\n\n'+el('result').textContent;
+ const report='Source Vintage Comparator — educational review\nNot source authentication. Use public or fictional information only.\n\n'+fields.map(id=>id+': '+((id==='aStatus'||id==='bStatus')&&!value(id)?'unknown / not verified':value(id))).join('\n')+'\n\n'+el('result').textContent;
  const blob=new Blob([report],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='source-vintage-review.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
