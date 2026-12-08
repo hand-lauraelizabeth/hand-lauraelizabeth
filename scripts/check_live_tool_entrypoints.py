@@ -30,6 +30,13 @@ TOOL_URLS = {
 }
 
 
+# Explicit exceptions for local review prototypes, never inferred from a missing URL.
+# Remove an entry only after its live release and source link are verified.
+REVIEW_ONLY_TOOL_DIRS = {
+    "source-vintage-comparator",
+}
+
+
 def main() -> int:
     errors: list[str] = []
     gallery_path = PROJECTS / "README.md"
@@ -47,7 +54,11 @@ def main() -> int:
     actual_html_dirs = {
         path.parent.name for path in PROJECTS.glob("*/index.html") if path.is_file()
     }
-    unmapped = actual_html_dirs - TOOL_URLS.keys()
+    for slug in sorted(actual_html_dirs & REVIEW_ONLY_TOOL_DIRS):
+        readme = PROJECTS / slug / "README.md"
+        if not readme.is_file() or "Review-only prototype; not a live website release" not in readme.read_text(encoding="utf-8"):
+            errors.append(f"{slug}: review-only exemption requires explicit README status.")
+    unmapped = actual_html_dirs - TOOL_URLS.keys() - REVIEW_ONLY_TOOL_DIRS
     for slug in sorted(unmapped):
         errors.append(f"Browser tool {slug} lacks a registered live interface.")
 
