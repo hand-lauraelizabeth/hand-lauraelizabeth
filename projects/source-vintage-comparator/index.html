@@ -62,6 +62,7 @@ el('review').addEventListener('click',()=>{
  }
  const types=[value('aType'),value('bType')];
  if(types.includes('Historical completions')&&types.includes('Current offering'))issues.unshift('Decision boundary: a historical completions record cannot establish that a program is currently offered. Confirm the offering against an official, currently effective program catalog for the same campus and credential.');
+ if(types.includes('Admissions policy')&&types.includes('Score distribution'))issues.unshift('Decision boundary: an SAT/ACT admissions policy (required, optional, or not considered) is not a score distribution. A score range does not establish whether submission is required, and a policy does not describe admitted-student scores. Verify each separately for the same campus, applicant cohort and admission cycle.');
  if(value('aDate')!==value('bDate'))issues.push('Vintages differ: '+value('aDate')+' versus '+value('bDate')+'. Check what changed between snapshots.');
  if(value('aPopulation')!==value('bPopulation'))issues.push('Population, credential or definition descriptions differ. Check scope before comparing values.');
  if(value('aSource')!==value('bSource'))issues.push('Source identifiers differ. Check whether the records use compatible definitions, coverage and reporting units; different sources are not inherently inconsistent.');
