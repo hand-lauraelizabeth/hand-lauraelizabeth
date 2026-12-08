@@ -38,16 +38,17 @@
 </section>
 <script>
 'use strict';
-const ids=['aName','aDate','aType','aStatus','aPopulation','aSource','bName','bDate','bType','bStatus','bPopulation','bSource','question','revision','verify'];
+const ids=['aName','aDate','aType','aStatus','aPopulation','aSource','bName','bDate','bType','bStatus','bPopulation','bSource','question'];
+const reflectionIds=['revision','verify'];
 const el=id=>document.getElementById(id), value=id=>el(id).value.trim();
 let reviewed=false;
 function invalidate(){reviewed=false;el('export').disabled=true;el('result').textContent='Worksheet changed. Review the current records again before relying on the comparison.';el('reflection').textContent='';}
 ids.forEach(id=>el(id).addEventListener('input',invalidate));
 el('example').addEventListener('click',()=>{
  const fixture={aName:'Example College — Main Campus / fictional ID 100',aDate:'2022-06-30',aType:'Historical completions',aStatus:'archived',aPopulation:'Bachelor-level awards in a named subject, academic year 2021–22',aSource:'Fictional historical completions table / row A1',bName:'Example College — Main Campus / fictional ID 100',bDate:'2026-09-01',bType:'Current offering',bStatus:'',bPopulation:'Bachelor-level program listing; current availability unverified',bSource:'Fictional catalog snapshot / entry B2',question:'Does the historical completion count establish that the same program is currently offered?'};
- ids.forEach(id=>el(id).value=fixture[id]||'');invalidate();el('result').textContent='Fictional records loaded. Review their comparability.';el('review').focus();
+ [...ids,...reflectionIds].forEach(id=>el(id).value=fixture[id]||'');invalidate();el('result').textContent='Fictional records loaded. Review their comparability.';el('review').focus();
 });
-el('clear').addEventListener('click',()=>{ids.forEach(id=>el(id).value='');invalidate();el('result').textContent='Worksheet cleared.';el('aName').focus();});
+el('clear').addEventListener('click',()=>{[...ids,...reflectionIds].forEach(id=>el(id).value='');invalidate();el('result').textContent='Worksheet cleared.';el('aName').focus();});
 el('review').addEventListener('click',()=>{
  const required=['aName','aDate','aType','aPopulation','aSource','bName','bDate','bType','bPopulation','bSource','question'];
  const missing=required.filter(id=>!value(id));
