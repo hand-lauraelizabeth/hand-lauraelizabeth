@@ -51,7 +51,7 @@ el('clear').addEventListener('click',()=>{ids.forEach(id=>el(id).value='');inval
 el('review').addEventListener('click',()=>{
  const required=['aName','aDate','aType','aPopulation','aSource','bName','bDate','bType','bPopulation','bSource','question'];
  const missing=required.filter(id=>!value(id));
- if(missing.length){reviewed=false;el('export').disabled=true;el('result').textContent='Complete both records, their source identifiers, and your proposed inference before reviewing. Missing fields: '+missing.length+'.';el(missing[0]).focus();return;}
+ if(missing.length){reviewed=false;el('export').disabled=true;const names=missing.map(id=>{const label=document.querySelector('label[for="'+id+'"]');const group=id.startsWith('a')?'Record A':id.startsWith('b')?'Record B':'Inference';return group+' — '+(label?label.textContent:id);});el('result').textContent='Complete these required fields before reviewing:\n'+names.map((name,i)=>(i+1)+'. '+name).join('\n');el(missing[0]).focus();return;}
  const issues=[];
  if(value('aName')!==value('bName'))issues.push('Subject labels differ. Verify campus and stable identifiers before treating these as the same subject.');
  if(value('aType')!==value('bType'))issues.push('Evidence types differ: '+value('aType')+' versus '+value('bType')+'. One cannot automatically substitute for the other.');
