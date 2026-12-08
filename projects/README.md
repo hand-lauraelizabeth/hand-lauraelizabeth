@@ -26,6 +26,10 @@ These projects combine working browser tools, inspectable source code, and resea
 
 [Curriculum Planning Canvas](curriculum-planning-canvas/) offers the [interactive browser tool](https://www.lauraelizabethhand.com/resources/learning-curriculum-tools/curriculum-planning-canvas/), [inspectable source and browser tests](curriculum-planning-canvas/), and a [downloadable planning method](../resources/curriculum-lesson-design/Design_Around_a_Real_Decision_Curriculum_Planning_Canvas.md).
 
+## Review-only browser prototypes
+
+- [Source Vintage Comparator — PR #484](https://github.com/hand-lauraelizabeth/hand-lauraelizabeth/pull/484) is **review-only**, not a published WordPress tool. Its fictional comparison exercise distinguishes historical evidence from verified current offerings and flags unknown record status. Browser acceptance, exact-head CI, and release authorization are outstanding; the PR is the review artifact, not a live interface.
+
 ## Reproducible analysis and applied work
 
 These are **projects and research demonstrations, not live browser applications**. They should not be mistaken for interactive tools.
