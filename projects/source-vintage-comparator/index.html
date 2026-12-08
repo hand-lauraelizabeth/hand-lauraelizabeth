@@ -75,7 +75,7 @@ el('review').addEventListener('click',()=>{
 el('export').addEventListener('click',()=>{
  if(!reviewed)return;
  const fields=['aName','aDate','aType','aStatus','aPopulation','aSource','bName','bDate','bType','bStatus','bPopulation','bSource','question'];
- const report='Source Vintage Comparator — educational review\nNot source authentication. Use public or fictional information only.\n\n'+fields.map(id=>id+': '+((id==='aStatus'||id==='bStatus')&&!value(id)?'unknown / not verified':value(id))).join('\n')+'\n\n'+el('result').textContent;
+ const report='Source Vintage Comparator — educational review\nNot source authentication. Use public or fictional information only.\n\n'+fields.map(id=>id+': '+((id==='aStatus'||id==='bStatus')&&!value(id)?'unknown / not verified':value(id))).join('\n')+'\n\n'+el('result').textContent+'\n\nApplied capstone (learner-entered; not evaluated)\nBounded conclusion: '+(value('revision')||'[not entered]')+'\nNext verification step: '+(value('verify')||'[not entered]');
  const blob=new Blob([report],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='source-vintage-review.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
