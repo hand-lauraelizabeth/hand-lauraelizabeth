@@ -1,0 +1,22 @@
+name: FT-04 served browser smoke
+on:
+  pull_request:
+    paths:
+      - 'free-tools/cash-flow/**'
+      - '.github/workflows/ft04-browser-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Independently compare 350 synthetic baseline and shifted scenarios
+        run: node free-tools/cash-flow/scenario-differential.test.mjs
+      - run: npm install --no-save playwright@1.55.1
+      - run: npx playwright install --with-deps chromium
+      - run: node free-tools/cash-flow/browser-smoke.cjs
