@@ -56,7 +56,9 @@ async function loadZipComparison(){
   const p=new URLSearchParams({"$select":"incident_zip,count(*) as requests","$where":where,"$group":"incident_zip","$order":"requests DESC","$limit":"5000"});
   const res=await fetch(API+"?"+p,{signal:geoController.signal});if(!res.ok)throw Error("NYC Open Data HTTP "+res.status);
   const raw=await res.json();if(requestVersion!==geoRequestVersion)return;if(!Array.isArray(raw)||raw.length>=5000)throw Error("Incomplete or unexpected source response");
-  const rows=raw.map(r=>({zip:String(r.incident_zip||"").trim(),n:Number(r.requests)})).filter(r=>/^1[01][0-9]{3}$/.test(r.zip)&&Number.isSafeInteger(r.n)&&r.n>=20).sort((a,b)=>b.n-a.n).slice(0,15),max=Math.max(1,...rows.map(r=>r.n));
+  const parsed=raw.map(r=>({zip:String(r.incident_zip||"").trim(),n:Number(r.requests)}));
+  if(parsed.some(r=>!Number.isSafeInteger(r.n)||r.n<0)||new Set(parsed.map(r=>r.zip)).size!==parsed.length)throw Error("Invalid or duplicate source aggregate; no ZIP totals shown");
+  const rows=parsed.filter(r=>/^1[01][0-9]{3}$/.test(r.zip)&&r.n>=20).sort((a,b)=>b.n-a.n).slice(0,15),max=Math.max(1,...rows.map(r=>r.n));
   if(requestVersion!==geoRequestVersion)return;
   for(const r of rows){const line=document.createElement("div");line.className="barrow";const label=document.createElement("span");label.textContent=r.zip;const track=document.createElement("div");track.className="track";const fill=document.createElement("div");fill.className="fill";fill.style.width=100*r.n/max+"%";track.append(fill);const value=document.createElement("strong");value.textContent=fmt(r.n);line.append(label,track,value);box.append(line);const tr=document.createElement("tr");for(const v of [r.zip,fmt(r.n)]){const td=document.createElement("td");td.textContent=v;tr.append(td);}table.append(tr);}
   box.setAttribute("aria-label",rows.map(r=>r.zip+": "+fmt(r.n)+" requests").join("; ")||"No qualifying ZIP totals");
